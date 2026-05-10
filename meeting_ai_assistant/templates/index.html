@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %} — Home{% endblock %}
+{% block nav_home %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Home</h1>
+</div>
+
+<div class="home-welcome">
+  <div class="welcome-card">
+    <div class="welcome-glow"></div>
+    <div class="welcome-top">
+      <div>
+        <h2 class="welcome-title">Welcome back, <span class="gradient-text">Branden</span> 👋</h2>
+        <p class="welcome-sub">Your AI-powered meeting intelligence is active and ready.</p>
+      </div>
+      <a href="/ask" class="cta-btn">Ask AI Assistant →</a>
+    </div>
+  </div>
+
+  <!-- ML Pipeline Overview -->
+  <div class="ml-pipeline-card">
+    <h3 class="section-label">🧠 Active AI & ML Pipeline</h3>
+    <div class="pipeline-steps">
+      <div class="pipeline-step">
+        <div class="step-icon slm">SLM</div>
+        <p class="step-name">Small Language Model</p>
+        <p class="step-desc">all-MiniLM-L6-v2<br>22M params · Embeddings</p>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-step">
+        <div class="step-icon rag">RAG</div>
+        <p class="step-name">Vector Store</p>
+        <p class="step-desc">FAISS IndexFlatIP<br>Semantic Search</p>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-step">
+        <div class="step-icon ml">ML</div>
+        <p class="step-name">ML Models</p>
+        <p class="step-desc">Sklearn · Sentiment<br>Cluster · Anomaly</p>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-step">
+        <div class="step-icon llm">LLM</div>
+        <p class="step-name">Claude API</p>
+        <p class="step-desc">Answer Generation<br>Grounded in context</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="quick-stats-row">
+    <div class="quick-stat">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="url(#g1)" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><defs><linearGradient id="g1"><stop stop-color="#e040fb"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs></svg>
+      <div><p class="qs-value">352</p><p class="qs-label">Total Meetings</p></div>
+    </div>
+    <div class="quick-stat">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="url(#g2)" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><defs><linearGradient id="g2"><stop stop-color="#e040fb"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs></svg>
+      <div><p class="qs-value">67%</p><p class="qs-label">ML: Positive Sentiment</p></div>
+    </div>
+    <div class="quick-stat">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="url(#g3)" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><defs><linearGradient id="g3"><stop stop-color="#e040fb"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs></svg>
+      <div><p class="qs-value">6</p><p class="qs-label">RAG: Indexed Meetings</p></div>
+    </div>
+    <div class="quick-stat">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="url(#g4)" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/><defs><linearGradient id="g4"><stop stop-color="#e040fb"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs></svg>
+      <div><p class="qs-value">5</p><p class="qs-label">ML Models Running</p></div>
+    </div>
+  </div>
+
+  <!-- Recent Meetings -->
+  <h3 class="section-label">Recent Meetings</h3>
+  <div class="recent-meetings">
+    <div class="meeting-item">
+      <div class="meeting-dot"></div>
+      <div class="meeting-meta">
+        <p class="meeting-name">AI Features Roadmap</p>
+        <p class="meeting-info">Google Meet · 1h 10m · May 5, 2026</p>
+      </div>
+      <span class="sentiment-tag positive">Positive</span>
+      <span class="ml-tag">ML</span>
+    </div>
+    <div class="meeting-item">
+      <div class="meeting-dot"></div>
+      <div class="meeting-meta">
+        <p class="meeting-name">Client Onboarding Call</p>
+        <p class="meeting-info">Google Meet · 1h 05m · May 4, 2026</p>
+      </div>
+      <span class="sentiment-tag positive">Positive</span>
+      <span class="ml-tag">ML</span>
+    </div>
+    <div class="meeting-item">
+      <div class="meeting-dot pink"></div>
+      <div class="meeting-meta">
+        <p class="meeting-name">Marketing Sync</p>
+        <p class="meeting-info">Zoom · 55m · May 4, 2026</p>
+      </div>
+      <span class="sentiment-tag negative">Negative</span>
+      <span class="ml-tag">ML</span>
+    </div>
+  </div>
+</div>
+{% endblock %}

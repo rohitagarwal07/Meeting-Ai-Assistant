@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block title %} — Analytics{% endblock %}
+{% block nav_analytics %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Analytics <span class="title-badge">ML-Powered</span></h1>
+  <div class="header-actions">
+    <button class="filter-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      Filters
+    </button>
+    <button class="filter-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      This month
+    </button>
+  </div>
+</div>
+
+<div class="analytics-grid">
+
+  <!-- General Stats -->
+  <div class="card stats-card">
+    <div class="card-header">
+      <div class="card-title-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/></svg>
+        General Stats
+      </div>
+      <div class="tab-group">
+        <button class="tab active" onclick="switchTab(this,'meetings')">Meetings</button>
+        <button class="tab" onclick="switchTab(this,'hours')">Hours</button>
+        <button class="tab" onclick="switchTab(this,'participants')">Participants</button>
+      </div>
+    </div>
+    <div class="stats-body">
+      <div class="stat-blocks">
+        <div class="stat-block">
+          <p class="stat-label">Total Meetings</p>
+          <p class="stat-value">{{ total_meetings }} <span class="stat-badge up">12% ↑</span></p>
+        </div>
+        <div class="stat-block">
+          <p class="stat-label">Avg. Per Member</p>
+          <p class="stat-value">14 <span class="stat-badge up">8% ↑</span></p>
+        </div>
+      </div>
+      <div class="chart-area">
+        <canvas id="barChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Platforms -->
+  <div class="card platforms-card">
+    <div class="card-title-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/></svg>
+      Platforms
+    </div>
+    <div class="platform-list">
+      <div class="platform-item">
+        <div class="platform-icon google">G</div>
+        <span class="platform-name">Google Meet</span>
+        <div class="progress-bar-wrap"><div class="progress-bar" style="width:{{ google_meet }}%"></div></div>
+        <span class="platform-pct">{{ google_meet }}%</span>
+      </div>
+      <div class="platform-item">
+        <div class="platform-icon zoom">Z</div>
+        <span class="platform-name">Zoom</span>
+        <div class="progress-bar-wrap"><div class="progress-bar zoom-bar" style="width:{{ zoom }}%"></div></div>
+        <span class="platform-pct">{{ zoom }}%</span>
+      </div>
+      <div class="platform-item">
+        <div class="platform-icon teams">T</div>
+        <span class="platform-name">MS Teams</span>
+        <div class="progress-bar-wrap"><div class="progress-bar teams-bar" style="width:{{ ms_teams }}%"></div></div>
+        <span class="platform-pct">{{ ms_teams }}%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ML Sentiments (Donut) -->
+  <div class="card sentiments-card">
+    <div class="card-title-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg>
+      ML Sentiments
+      <span class="model-tag">Logistic Reg.</span>
+    </div>
+    <div class="sentiment-body">
+      <div class="sentiment-legend">
+        <div class="sentiment-item">
+          <span class="dot positive-dot"></span><span>Positive</span>
+          <span class="sentiment-pct">{{ positive }}%</span>
+        </div>
+        <div class="sentiment-item">
+          <span class="dot negative-dot"></span><span>Negative</span>
+          <span class="sentiment-pct">{{ negative }}%</span>
+        </div>
+        <div class="sentiment-item">
+          <span class="dot neutral-dot"></span><span>Neutral</span>
+          <span class="sentiment-pct">{{ neutral }}%</span>
+        </div>
+      </div>
+      <div class="donut-wrap">
+        <canvas id="donutChart" width="100" height="100"></canvas>
+        <div class="donut-center">
+          <p class="donut-label">Total</p>
+          <p class="donut-value">100%</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ML Clusters -->
+  <div class="card cluster-card">
+    <div class="card-title-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><line x1="8" y1="12" x2="16" y2="6"/><line x1="8" y1="12" x2="16" y2="18"/></svg>
+      ML Meeting Clusters
+      <span class="model-tag">KMeans</span>
+    </div>
+    <div class="cluster-list">
+      {% for name, info in cluster_summary.items() %}
+      <div class="cluster-item">
+        <div class="cluster-badge">{{ loop.index }}</div>
+        <div class="cluster-info">
+          <p class="cluster-name">{{ name }}</p>
+          <p class="cluster-meta">{{ info.count }} meetings · avg {{ info.avg_duration }}min</p>
+          <p class="cluster-meetings">{{ info.meetings | join(', ') }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Time Spent in Meetings -->
+  <div class="card time-card">
+    <div class="card-title-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Time Spent In Meetings
+    </div>
+    <div class="table-header">
+      <span>Participants <span class="badge">{{ participants|length }}</span></span>
+      <span>Average <span class="badge pink">10h</span></span>
+      <span style="margin-left:auto">Time Spent</span>
+    </div>
+    <div class="participant-list">
+      {% for p in participants %}
+      <div class="participant-row">
+        <div class="p-info">
+          <div class="p-avatar {% if p.anomaly %}anomaly-avatar{% endif %}">{{ p.avatar }}</div>
+          <div>
+            <p class="p-name">{{ p.name }} {% if p.anomaly %}<span class="anomaly-flag">⚠️</span>{% endif %}</p>
+            <p class="p-role">{{ p.role }}</p>
+          </div>
+        </div>
+        <div class="p-bar-wrap">
+          <div class="p-bar" style="width:{{ p.talk }}%"></div>
+          <div class="p-bar-bg"></div>
+        </div>
+        <span class="p-time">{{ p.time }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="anomaly-note">⚠️ = IsolationForest anomaly detected</p>
+  </div>
+
+  <!-- Talk to Listen Ratio -->
+  <div class="card talk-card">
+    <div class="card-title-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.81"/></svg>
+      Talk To Listen Ratio
+      <span class="model-tag">IsolationForest</span>
+    </div>
+    <div class="table-header">
+      <span>Participants <span class="badge">{{ participants|length }}</span></span>
+      <span>Talk <span class="badge">%</span></span>
+      <span>Listen <span class="badge">%</span></span>
+    </div>
+    <div class="participant-list">
+      {% for p in participants %}
+      <div class="participant-row">
+        <div class="p-info">
+          <div class="p-avatar {% if p.anomaly %}anomaly-avatar{% endif %}">{{ p.avatar }}</div>
+          <div>
+            <p class="p-name">{{ p.name }}</p>
+            <p class="p-role">{{ p.anomaly_label }}</p>
+          </div>
+        </div>
+        <div class="ratio-bars">
+          <div class="ratio-bar talk-bar-r" style="width:{{ p.talk }}%"></div>
+          <div class="ratio-bar listen-bar-r" style="width:{{ p.listen }}%"></div>
+        </div>
+        <div class="ratio-pcts">
+          <span class="talk-pct">{{ p.talk }}%</span>
+          <span class="listen-pct">{{ p.listen }}%</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- ML Topics per meeting -->
+  <div class="card topics-card">
+    <div class="card-title-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/></svg>
+      ML Extracted Topics
+      <span class="model-tag">TF-IDF</span>
+    </div>
+    <div class="topics-list">
+      {% for m in meetings %}
+      <div class="topic-row">
+        <p class="topic-meeting">{{ m.title }}</p>
+        <div class="topic-tags">
+          {% for tag in m.ml_topics %}
+          <span class="topic-tag">{{ tag }}</span>
+          {% endfor %}
+          <span class="sentiment-tag {{ m.ml_sentiment }}">{{ m.ml_sentiment | capitalize }} ({{ "%.0f"|format(m.ml_confidence * 100) }}%)</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/charts.js"></script>
+{% endblock %}

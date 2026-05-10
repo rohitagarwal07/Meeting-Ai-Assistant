@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %} — Ask AI{% endblock %}
+{% block nav_ask %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Ask AI <span class="title-badge">RAG + SLM + LLM</span></h1>
+</div>
+
+<!-- RAG Pipeline Explainer -->
+<div class="rag-pipeline-banner">
+  <div class="pipeline-flow">
+    <div class="pf-step">
+      <span class="pf-icon">💬</span>
+      <span>Your Question</span>
+    </div>
+    <span class="pf-arrow">→</span>
+    <div class="pf-step highlight">
+      <span class="pf-icon">🧠</span>
+      <span>SLM Embed<br><small>all-MiniLM-L6-v2</small></span>
+    </div>
+    <span class="pf-arrow">→</span>
+    <div class="pf-step highlight">
+      <span class="pf-icon">🔍</span>
+      <span>FAISS Search<br><small>Vector similarity</small></span>
+    </div>
+    <span class="pf-arrow">→</span>
+    <div class="pf-step highlight">
+      <span class="pf-icon">📄</span>
+      <span>RAG Context<br><small>Top-K meetings</small></span>
+    </div>
+    <span class="pf-arrow">→</span>
+    <div class="pf-step">
+      <span class="pf-icon">✨</span>
+      <span>Claude API<br><small>Final answer</small></span>
+    </div>
+  </div>
+</div>
+
+<!-- Suggested Questions -->
+<div class="suggestions-row">
+  <p class="suggestions-label">Try asking:</p>
+  <div class="suggestions">
+    <button class="suggestion-chip" onclick="setQuestion(this)">Who discussed the budget?</button>
+    <button class="suggestion-chip" onclick="setQuestion(this)">What are the action items from engineering?</button>
+    <button class="suggestion-chip" onclick="setQuestion(this)">What is the client contract value?</button>
+    <button class="suggestion-chip" onclick="setQuestion(this)">Which meetings had negative sentiment?</button>
+    <button class="suggestion-chip" onclick="setQuestion(this)">What AI features are planned for June?</button>
+  </div>
+</div>
+
+<!-- Chat Window -->
+<div class="chat-window" id="chatWindow">
+  <div class="chat-msg assistant">
+    <div class="chat-avatar">AI</div>
+    <div class="chat-bubble">
+      <p>Hi! I'm your RAG-powered meeting assistant. I use <strong>semantic search</strong> over all your meeting transcripts to find relevant context, then generate a grounded answer. Ask me anything about your meetings!</p>
+    </div>
+  </div>
+</div>
+
+<!-- Input -->
+<div class="chat-input-row">
+  <input type="text" id="questionInput" class="chat-input" placeholder="Ask about any meeting, decision, or action item...">
+  <button class="send-btn" id="sendBtn" onclick="askQuestion()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    Ask
+  </button>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function setQuestion(btn) {
+  document.getElementById('questionInput').value = btn.textContent;
+  document.getElementById('questionInput').focus();
+}
+
+async function askQuestion() {
+  const input = document.getElementById('questionInput');
+  const question = input.value.trim();
+  if (!question) return;
+
+  const chatWindow = document.getElementById('chatWindow');
+  const sendBtn = document.getElementById('sendBtn');
+
+  // Add user message
+  chatWindow.innerHTML += `
+    <div class="chat-msg user">
+      <div class="chat-bubble user-bubble">${escapeHtml(question)}</div>
+      <div class="chat-avatar user-av">BL</div>
+    </div>`;
+
+  input.value = '';
+  sendBtn.disabled = true;
+  sendBtn.innerHTML = '<span class="spinner"></span> Thinking...';
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+
+  // Add loading bubble
+  const loadingId = 'loading-' + Date.now();
+  chatWindow.innerHTML += `
+    <div class="chat-msg assistant" id="${loadingId}">
+      <div class="chat-avatar">AI</div>
+      <div class="chat-bubble loading-bubble">
+        <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+      </div>
+    </div>`;
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+
+  try {
+    const res = await fetch('/api/ask', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({question})
+    });
+    const data = await res.json();
+
+    // Remove loading
+    document.getElementById(loadingId)?.remove();
+
+    if (data.error) {
+      chatWindow.innerHTML += `
+        <div class="chat-msg assistant">
+          <div class="chat-avatar">AI</div>
+          <div class="chat-bubble error-bubble">❌ ${escapeHtml(data.error)}</div>
+        </div>`;
+    } else {
+      // Build RAG metadata
+      const retrieved = data.retrieved_meetings?.map((m, i) =>
+        `<span class="rag-source">${m} (${data.similarity_scores[i]})</span>`
+      ).join('') || '';
+
+      const pipeline = data.rag_pipeline;
+
+      chatWindow.innerHTML += `
+        <div class="chat-msg assistant">
+          <div class="chat-avatar">AI</div>
+          <div class="chat-bubble">
+            <p>${escapeHtml(data.answer)}</p>
+            <div class="rag-meta">
+              <div class="rag-pipeline-steps">
+                <span class="rag-step">🧠 ${pipeline.step1_embed}</span>
+                <span class="rag-step">🔍 ${pipeline.step2_search}</span>
+                <span class="rag-step">📄 ${pipeline.step3_context}</span>
+                <span class="rag-step">✨ ${pipeline.step4_generate}</span>
+              </div>
+              <div class="rag-sources-row">
+                <span class="rag-label">Retrieved:</span> ${retrieved}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+  } catch(e) {
+    document.getElementById(loadingId)?.remove();
+    chatWindow.innerHTML += `
+      <div class="chat-msg assistant">
+        <div class="chat-avatar">AI</div>
+        <div class="chat-bubble error-bubble">⚠️ Network error. Make sure the Flask server is running.</div>
+      </div>`;
+  }
+
+  sendBtn.disabled = false;
+  sendBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Ask';
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+
+function escapeHtml(text) {
+  return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+document.getElementById('questionInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') askQuestion();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %} — Meetings{% endblock %}
+{% block nav_meetings %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Meetings <span class="title-badge">ML-Classified</span></h1>
+  <div class="header-actions">
+    <button class="filter-btn">+ New Meeting</button>
+  </div>
+</div>
+
+<div class="model-info-bar">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+  Sentiment labels below are predicted by <strong>TF-IDF + Logistic Regression</strong> trained on meeting language patterns.
+</div>
+
+<div class="meetings-grid">
+  {% for m in meetings %}
+  <div class="meeting-card">
+    <div class="mc-header">
+      <div class="mc-platform-badge">{{ m.platform }}</div>
+      <span class="sentiment-tag {{ m.ml_sentiment }}">
+        {{ m.ml_sentiment | capitalize }}
+      </span>
+    </div>
+    <h3 class="mc-title">{{ m.title }}</h3>
+    <div class="mc-meta">
+      <span>📅 {{ m.date }}</span>
+      <span>⏱ {{ m.duration }}</span>
+      <span>👥 {{ m.participants | length }}</span>
+    </div>
+
+    <!-- ML Confidence Bar -->
+    <div class="confidence-row">
+      <span class="confidence-label">ML Confidence</span>
+      <div class="confidence-bar-wrap">
+        <div class="confidence-bar" style="width: {{ (m.ml_confidence * 100) | int }}%"></div>
+      </div>
+      <span class="confidence-pct">{{ "%.0f"|format(m.ml_confidence * 100) }}%</span>
+    </div>
+
+    <!-- ML Score Breakdown -->
+    <div class="score-breakdown">
+      <span class="score-item positive-score">+{{ "%.0f"|format(m.ml_scores.get('positive',0)*100) }}%</span>
+      <span class="score-item neutral-score">~{{ "%.0f"|format(m.ml_scores.get('neutral',0)*100) }}%</span>
+      <span class="score-item negative-score">-{{ "%.0f"|format(m.ml_scores.get('negative',0)*100) }}%</span>
+    </div>
+
+    <!-- Tags -->
+    <div class="tag-row">
+      {% for tag in m.tags[:3] %}
+      <span class="topic-tag">{{ tag }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="mc-footer">
+      <a href="/ask" class="mc-btn">Ask AI about this →</a>
+      <span class="model-tag">Logistic Reg.</span>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
